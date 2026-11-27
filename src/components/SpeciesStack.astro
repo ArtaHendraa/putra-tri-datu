@@ -1,0 +1,307 @@
+---
+// Material sebagai kartu bertumpuk: tiap kartu sticky sedikit lebih rendah dari sebelumnya,
+// kartu di belakang mengecil & meredup saat kartu berikutnya menutupinya.
+import Img from "./Img.astro";
+import { species } from "../data/site";
+
+const tones = ["stk-warm", "stk-sage", "dark"];
+---
+
+<div class="stk">
+  <ul class="stk-list">
+    {
+      species.map((s, i) => (
+        <li class="stk-item" style={`--i:${i}`} data-stk>
+          <article class:list={["stk-card", tones[i % tones.length]]}>
+            <div class="stk-body">
+              <div class="stk-top label">
+                <span>{s.latin}</span>
+                <span class="stk-tag">{s.role}</span>
+              </div>
+
+              <div class="stk-main">
+                <h3 class="stk-name">{s.name}</h3>
+                <p class="stk-text">{s.text}</p>
+              </div>
+
+              <dl class="stk-specs">
+                <div>
+                  <dt class="label">Diameter</dt>
+                  <dd>
+                    {s.diameter[0]}–{s.diameter[1]} cm
+                  </dd>
+                </div>
+                <div>
+                  <dt class="label">Tinggi</dt>
+                  <dd>± {s.height} m</dd>
+                </div>
+                <div>
+                  <dt class="label">Fungsi</dt>
+                  <dd>{s.use}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <Img
+              class="stk-img"
+              label={`Foto — bambu ${s.name.toLowerCase()}`}
+              ratio="4 / 5"
+              ratioMobile="16 / 9"
+              tone={s.tone}
+              reveal={false}
+            />
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="grid stk-note">
+    <p class="lead">
+      Semua bambu diawetkan dengan larutan boraks sebelum dipakai, lalu dilindungi lewat desain atap dan detail
+      sambungan.
+    </p>
+    <a class="link-arrow" href="/faq">Baca FAQ material</a>
+  </div>
+</div>
+
+<script>
+  import { scroll } from "motion";
+  import { reduceMotion } from "../scripts/ease";
+
+  let cleanups: Array<() => void> = [];
+
+  document.addEventListener("astro:before-swap", () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  });
+
+  document.addEventListener("astro:page-load", () => {
+    const items = Array.from(document.querySelectorAll<HTMLElement>("[data-stk]"));
+    if (items.length < 2 || reduceMotion()) return;
+    const cards = items.map((item) => item.querySelector<HTMLElement>(".stk-card")!);
+    let tops: number[] = [];
+
+    // Posisi sticky dibaca sekali (dan saat resize), bukan tiap frame.
+    const measure = () => {
+      tops = items.map((item) =>
+        getComputedStyle(item).position === "sticky" ? parseFloat(getComputedStyle(item).top) : NaN,
+      );
+    };
+
+    // Progres kartu i = seberapa jauh kartu i+1 sudah naik dari bawah layar ke posisi sticky-nya.
+    const update = () => {
+      const vh = window.innerHeight;
+      cards.forEach((card, i) => {
+        const next = items[i + 1];
+        if (!next || Number.isNaN(tops[i + 1])) {
+          card.style.transform = "";
+          card.style.removeProperty("--dim");
+          return;
+        }
+        const y = next.getBoundingClientRect().top;
+        const p = Math.min(1, Math.max(0, (vh - y) / (vh - tops[i + 1])));
+        card.style.transform = `scale(${1 - p * 0.06})`;
+        card.style.setProperty("--dim", String(p * 0.25));
+      });
+    };
+
+    measure();
+    const stop = scroll(update);
+    const onResize = () => {
+      measure();
+      update();
+    };
+    window.addEventListener("resize", onResize);
+    cleanups.push(() => {
+      stop();
+      window.removeEventListener("resize", onResize);
+    });
+  });
+</script>
+
+<style>
+  .stk {
+    --card-h: min(620px, calc(100svh - var(--header-h) - 96px));
+    --peek: 18px;
+  }
+
+  .stk-list {
+    display: grid;
+    gap: clamp(24px, 6vh, 64px);
+  }
+
+  /* Sticky hanya bila kartu muat di layar; layar pendek jatuh ke daftar biasa. */
+  @media (min-height: 700px) {
+    .stk-item {
+      position: sticky;
+      top: calc(var(--header-h) + 24px + var(--i) * var(--peek));
+    }
+  }
+
+  /* Teks di kiri, foto penuh sampai tepi kanan kartu. */
+  .stk-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: var(--card-h);
+    overflow: hidden;
+    color: var(--ink);
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+
+  .stk-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #0a140c;
+    opacity: var(--dim, 0);
+    pointer-events: none;
+  }
+
+  .stk-warm {
+    background: color-mix(in srgb, var(--bamboo) 24%, var(--paper));
+  }
+
+  .stk-sage {
+    background: var(--green-100);
+  }
+
+  .stk-card.dark {
+    color: var(--paper);
+  }
+
+  .stk-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    min-height: 0;
+    padding: clamp(24px, 3vw, 48px);
+  }
+
+  .stk-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    color: var(--muted);
+  }
+
+  .stk-tag {
+    padding: 6px 10px 5px;
+    border: 1px solid currentColor;
+    line-height: 1;
+  }
+
+  .stk-main {
+    display: grid;
+    gap: 20px;
+  }
+
+  .stk-name {
+    font-size: clamp(3.5rem, 8vw, 8rem);
+    font-weight: 500;
+    letter-spacing: -0.06em;
+    line-height: 0.82;
+  }
+
+  .stk-text {
+    max-width: 34ch;
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  /* Spesifikasi seperti tabel teknis: garis atas + pemisah vertikal antar kolom. */
+  .stk-specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.6fr;
+    border-top: 1px solid var(--line);
+  }
+
+  .stk-specs div {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 16px 16px 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .stk-specs div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .stk-specs dd {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .stk-card :global(.stk-img),
+  .stk-card :global(.stk-img .img-frame) {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .stk-note {
+    row-gap: 20px;
+    align-items: end;
+    margin-top: clamp(56px, 7vw, 112px);
+  }
+
+  .stk-note .lead {
+    grid-column: 1 / span 7;
+    max-width: 44ch;
+  }
+
+  .stk-note .link-arrow {
+    grid-column: 11 / span 2;
+    justify-self: end;
+  }
+
+  @media (max-width: 800px) {
+    .stk {
+      --card-h: auto;
+      --peek: 12px;
+    }
+
+    .stk-card {
+      grid-template-columns: 1fr;
+    }
+
+    .stk-card :global(.stk-img) {
+      order: -1;
+      height: auto;
+    }
+
+    .stk-card :global(.stk-img .img-frame) {
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+
+    .stk-body {
+      gap: 28px;
+      padding: 20px;
+    }
+
+    .stk-name {
+      font-size: clamp(2.75rem, 13vw, 3.75rem);
+    }
+
+    .stk-specs {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .stk-specs div:last-child {
+      grid-column: 1 / -1;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .stk-note .link-arrow {
+      justify-self: start;
+    }
+  }
+</style>

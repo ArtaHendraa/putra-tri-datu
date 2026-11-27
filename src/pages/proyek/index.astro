@@ -1,0 +1,133 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import CtaContact from "../../components/CtaContact.astro";
+import { categories, projects } from "../../data/site";
+
+const sorted = [...projects].sort((a, b) => b.year - a.year);
+const used = categories.filter((c) => projects.some((p) => p.category === c.id));
+---
+
+<Layout title="Proyek" description="Proyek konstruksi bambu & kayu PT Putra Tri Datu.">
+  <section class="page-hero container">
+    <p class="label">Proyek</p>
+    <h1 class="h1" data-split>Cerita bambu, satu bangunan demi satu.</h1>
+  </section>
+
+  <section class="container list">
+    <div class="filters" data-filters>
+      <div class="chips" role="group" aria-label="Filter kategori">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">Semua</button>
+        {
+          used.map((c) => (
+            <button type="button" class="chip" data-filter={c.id} aria-pressed="false">
+              {c.label}
+            </button>
+          ))
+        }
+      </div>
+      <p class="label"><span data-result>{String(sorted.length).padStart(2, "0")}</span> proyek</p>
+    </div>
+
+    <div class="grid cards">
+      {sorted.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+
+  <CtaContact />
+</Layout>
+
+<script>
+  import { animate, stagger } from "motion";
+  import { EASE, reduceMotion } from "../../scripts/ease";
+
+  document.addEventListener("astro:page-load", () => {
+    const bar = document.querySelector<HTMLElement>("[data-filters]");
+    if (!bar) return;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".cards [data-cat]"));
+    const result = document.querySelector<HTMLElement>("[data-result]");
+
+    bar.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-filter]");
+      if (!btn) return;
+      const filter = btn.dataset.filter;
+      bar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+
+      const shown = cards.filter((c) => filter === "all" || c.dataset.cat === filter);
+      cards.forEach((c) => (c.hidden = !shown.includes(c)));
+      if (result) result.textContent = String(shown.length).padStart(2, "0");
+      if (!reduceMotion()) {
+        animate(shown, { opacity: [0, 1], y: [24, 0] }, { duration: 0.7, ease: EASE, delay: stagger(0.05) });
+      }
+    });
+  });
+</script>
+
+<style>
+  .page-hero .h1 {
+    max-width: 14ch;
+  }
+
+  .list {
+    padding-bottom: clamp(88px, 12vw, 180px);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 16px;
+    margin-bottom: clamp(32px, 4vw, 56px);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    background: transparent;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease),
+      border-color 0.3s var(--ease);
+  }
+
+  .chip:hover {
+    border-color: var(--ink);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .cards {
+    row-gap: clamp(40px, 5vw, 72px);
+  }
+
+  .cards > :global(*) {
+    grid-column: span 4;
+  }
+
+  .cards > :global(*:nth-child(3n + 2)) {
+    margin-top: clamp(0px, 6vw, 96px);
+  }
+
+  @media (max-width: 800px) {
+    .cards > :global(*:nth-child(3n + 2)) {
+      margin-top: 0;
+    }
+  }
+</style>

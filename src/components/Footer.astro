@@ -1,0 +1,185 @@
+---
+import Culm from "./Culm.astro";
+import Logo from "./Logo.astro";
+import { company, nav } from "../data/site";
+---
+
+<footer class="footer dark">
+  <div class="container">
+    <div class="grid f-top">
+      <div class="f-brand">
+        <Logo size={32} />
+        <p class="h3">Spesialis konstruksi bambu & kayu dari Blahbatuh, Gianyar.</p>
+        <p class="muted">{company.address}</p>
+      </div>
+
+      <div class="f-links">
+        <div class="f-col">
+          <p class="label">Navigasi</p>
+          <ul>
+            <li><a href="/">Beranda</a></li>
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={item.href}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="f-col f-contact">
+          <p class="label">Kontak</p>
+          <ul>
+            <li><a href={company.phoneHref}>{company.phone}</a></li>
+            <li><a href={`mailto:${company.email}`}>{company.email}</a></li>
+            <li><a href={company.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
+          </ul>
+        </div>
+        <div class="f-col">
+          <p class="label">Sosial</p>
+          <ul>
+            {
+              company.socials.map((s) => (
+                <li>
+                  <a href={s.href}>{s.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <Culm class="f-culm" seed={4} />
+    <div class="f-bottom label">
+      <span>© 2026 {company.name}</span>
+      <button type="button" class="label to-top" data-to-top>Kembali ke atas ↑</button>
+    </div>
+  </div>
+
+  <p class="f-mark" aria-hidden="true" data-rise>Putra Tri Datu</p>
+</footer>
+
+<style>
+  .footer {
+    --bg: var(--green-950);
+    padding-top: clamp(72px, 9vw, 128px);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .f-top {
+    row-gap: 56px;
+    align-items: start;
+  }
+
+  .f-brand {
+    grid-column: 1 / span 5;
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+  }
+
+  .f-brand .h3 {
+    max-width: 22ch;
+  }
+
+  .f-links {
+    grid-column: 7 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px var(--gap);
+  }
+
+  .f-col {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+  }
+
+  .f-col ul {
+    display: grid;
+    gap: 8px;
+  }
+
+  .f-col a,
+  .to-top {
+    transition: color 0.3s var(--ease);
+  }
+
+  .f-col a:hover,
+  .to-top:hover {
+    color: var(--green-300);
+  }
+
+  .footer :global(.f-culm) {
+    margin-top: clamp(64px, 8vw, 112px);
+  }
+
+  .f-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 24px;
+    padding-top: 20px;
+  }
+
+  .to-top {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* Wordmark "tenggelam": tone-on-tone, memudar ke dasar dan terpotong tepi bawah footer. */
+  .f-mark {
+    margin-top: clamp(48px, 7vw, 112px);
+    padding-top: 0.12em;
+    margin-bottom: -0.13em;
+    font-size: 17vw;
+    font-weight: 500;
+    letter-spacing: -0.06em;
+    line-height: 0.8;
+    text-align: center;
+    white-space: nowrap;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--green-300) 58%, var(--bg)) 20%,
+      color-mix(in srgb, var(--green-300) 6%, var(--bg)) 96%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .f-mark {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 800px) {
+    .f-links {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .f-contact {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+
+    .f-bottom {
+      flex-direction: column;
+    }
+
+    /* Wordmark kecil di mobile butuh kontras lebih supaya tetap terbaca. */
+    .f-mark {
+      background-image: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--green-300) 80%, var(--bg)) 20%,
+        color-mix(in srgb, var(--green-300) 20%, var(--bg)) 96%
+      );
+    }
+  }
+</style>

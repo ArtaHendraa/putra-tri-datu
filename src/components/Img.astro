@@ -1,0 +1,50 @@
+---
+// Gambar dengan reveal + parallax opsional. Tanpa `src`, tampil placeholder bergaris bambu
+// sampai foto asli klien tersedia.
+interface Props {
+  src?: string;
+  alt?: string;
+  label?: string;
+  ratio?: string;
+  ratioMobile?: string;
+  tone?: number;
+  parallax?: boolean;
+  reveal?: boolean;
+  caption?: string;
+  class?: string;
+}
+
+const {
+  src,
+  alt = "",
+  label = "Foto",
+  ratio = "4 / 5",
+  ratioMobile,
+  tone = 0,
+  parallax = false,
+  reveal = true,
+  caption,
+  class: className,
+} = Astro.props;
+
+const style = `--r:${ratio};${ratioMobile ? `--rm:${ratioMobile};` : ""}`;
+---
+
+<figure class:list={["img", className]} style={style}>
+  <div class="img-frame" data-reveal-img={reveal ? "" : undefined}>
+    <div class="img-move" data-parallax={parallax ? "" : undefined}>
+      <div class="img-zoom">
+        {
+          src ? (
+            <img src={src} alt={alt} loading="lazy" decoding="async" />
+          ) : (
+            <div class={`ph ph-${tone % 4}`} role="img" aria-label={alt || label}>
+              <span class="label">{label}</span>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+  {caption && <figcaption class="label">{caption}</figcaption>}
+</figure>

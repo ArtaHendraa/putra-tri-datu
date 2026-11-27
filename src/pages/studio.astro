@@ -1,0 +1,364 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Img from "../components/Img.astro";
+import SectionHead from "../components/SectionHead.astro";
+import Downloads from "../components/Downloads.astro";
+import CtaContact from "../components/CtaContact.astro";
+import { partnerGroups, services, team, timeline } from "../data/site";
+
+const vision = [
+  "Tukang bambu lokal yang terlatih, dihargai dan terus belajar.",
+  "Pengetahuan bambu tradisional Bali yang diterapkan dalam konteks modern.",
+  "Solusi bambu terekayasa yang aman dan efisien biaya.",
+  "Pendekatan berkelanjutan, dari pengadaan, desain dan konstruksi hingga purna jual.",
+];
+
+const tradition = [
+  {
+    title: "Turun-temurun",
+    text: "Desa Belega di Blahbatuh menekuni bambu selama beberapa generasi, mulai dari sarana upacara, perabot dan panel hingga bangunan. Keahlian itu tumbuh dari kebutuhan sehari-hari desa.",
+  },
+  {
+    title: "Gelar tukang bambu",
+    text: "Menjadi tukang bambu bukan sekadar pekerjaan. Butuh pengetahuan material, pemahaman struktur dan latihan bertahun-tahun dengan pisau raut. Tukang senior memimpin tim dan menurunkan ilmunya.",
+  },
+  {
+    title: "Menjaga pengetahuan",
+    text: "Sebagian besar ilmu bambu diwariskan secara lisan, dari tangan ke tangan. Kami mendokumentasikannya dan membagikannya kembali lewat proyek dan Learning Center.",
+  },
+];
+---
+
+<Layout title="Studio">
+  <section class="page-hero container">
+    <p class="label">Studio</p>
+    <h1 class="h1" data-split>Bambu modern, dibangun oleh tangan Belega.</h1>
+    <div class="grid ph-foot">
+      <p class="lead" data-reveal data-delay="0.3">
+        Putra Tri Datu adalah studio konstruksi bambu dan kayu di Blahbatuh, Gianyar. Kami menangani proyek secara
+        menyeluruh, dari konsultasi rekayasa struktur hingga bangunan selesai.
+      </p>
+    </div>
+  </section>
+
+  <div class="container">
+    <Img label="Foto — tim di workshop Blahbatuh" ratio="16 / 9" ratioMobile="4 / 5" tone={3} parallax />
+  </div>
+
+  <section class="section container">
+    <SectionHead>
+      <h2 class="h2">
+        Membawa bambu menjadi pilihan bangunan yang layak, aman dan bernilai, melalui:
+      </h2>
+    </SectionHead>
+    <ol class="grid vision">
+      {
+        vision.map((v, i) => (
+          <li>
+            <span class="label">{String(i + 1).padStart(2, "0")}</span>
+            <p class="h3">{v}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section container">
+    <SectionHead aside="Pekerjaan bambu dan kayu kami tangani menyeluruh. Fondasi dan MEP dikoordinasikan bersama kontraktor mitra.">
+      <h2 class="h2">Satu tim, dari perhitungan hingga atap terakhir.</h2>
+    </SectionHead>
+    <div class="grid services">
+      <ul class="svc-list">
+        {
+          services.map((s, i) => (
+            <li>
+              <span class="label">{String(i + 1).padStart(2, "0")}</span>
+              <span>{s}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <Img class="svc-img" label="Foto — detail sambungan bambu" ratio="4 / 5" tone={2} />
+    </div>
+  </section>
+
+  <section class="section container">
+    <SectionHead aside="Setiap proyek dikerjakan tim campuran yang disusun sesuai skala dan regulasi setempat.">
+      <h2 class="h2">Insinyur, manajer proyek dan tukang bambu dalam satu meja.</h2>
+    </SectionHead>
+    <div class="team">
+      {
+        team.map((t, i) => (
+          <article class="member">
+            <Img label={`Foto — ${t.role.toLowerCase()}`} ratio="3 / 4" tone={i} reveal={false} />
+            <h3 class="h3">{t.role}</h3>
+            <p class="muted">{t.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section dark">
+    <div class="container">
+      <SectionHead>
+        <h2 class="h2">Dari bengkel kecil di Belega ke proyek di luar pulau.</h2>
+      </SectionHead>
+      <ol class="timeline">
+        {
+          timeline.map((t) => (
+            <li class="grid tl-row">
+              <span class="tl-year">{t.year}</span>
+              <h3 class="h3 tl-title">{t.title}</h3>
+              <p class="muted tl-text">{t.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section container">
+    <SectionHead>
+      <h2 class="h2">Sepatah kata tentang tradisi bambu.</h2>
+    </SectionHead>
+    <div class="grid tradition">
+      <div class="trad-text">
+        {
+          tradition.map((t) => (
+            <article>
+              <h3 class="h3">{t.title}</h3>
+              <p class="muted">{t.text}</p>
+            </article>
+          ))
+        }
+      </div>
+      <div class="trad-imgs">
+        <Img label="Foto — Desa Belega" ratio="4 / 5" tone={0} parallax />
+        <Img label="Foto — pisau raut" ratio="1 / 1" tone={1} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section container">
+    <SectionHead>
+      <h2 class="h2">Belajar bambu langsung dari workshop.</h2>
+    </SectionHead>
+    <div class="grid lc">
+      <p class="lead">
+        Kursus singkat untuk arsitek, mahasiswa dan pemilik proyek: mengenal jenis bambu, pengawetan, sambungan dan
+        perawatan, langsung bersama tukang kami.
+      </p>
+      <p class="label lc-soon">Program segera diumumkan</p>
+    </div>
+  </section>
+
+  <section class="section container">
+    <SectionHead aside="Arsitek, kontraktor, klien dan yayasan yang tumbuh bersama kami.">
+      <h2 class="h2">Dibangun bersama arsitek, mitra dan klien.</h2>
+    </SectionHead>
+    <div class="partners">
+      {
+        partnerGroups.map((g) => (
+          <div class="grid pg">
+            <p class="label pg-title">{g.title}</p>
+            <ul class="logos">
+              {Array.from({ length: g.count }, () => (
+                <li class="logo-cell label">Logo</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <Downloads />
+  <CtaContact />
+</Layout>
+
+<style>
+  .page-hero .h1 {
+    max-width: 16ch;
+  }
+
+  .ph-foot .lead {
+    grid-column: 6 / span 6;
+  }
+
+  .vision {
+    row-gap: 40px;
+  }
+
+  .vision li {
+    grid-column: span 6;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .vision li:nth-child(odd) {
+    grid-column: 4 / span 4;
+  }
+
+  .vision li:nth-child(even) {
+    grid-column: 9 / span 4;
+  }
+
+  .services {
+    row-gap: 40px;
+    align-items: start;
+  }
+
+  .svc-list {
+    grid-column: 4 / span 5;
+  }
+
+  .svc-list li {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    align-items: baseline;
+    padding-block: 16px;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-lead);
+    letter-spacing: -0.01em;
+  }
+
+  :global(.svc-img) {
+    grid-column: 10 / -1;
+  }
+
+  .team {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  .member {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+
+  .member .h3 {
+    margin-top: 6px;
+  }
+
+  .tl-row {
+    row-gap: 8px;
+    align-items: baseline;
+    padding-block: clamp(24px, 3vw, 40px);
+    border-top: 1px solid var(--line);
+  }
+
+  .tl-row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tl-year {
+    grid-column: 1 / span 3;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  .tl-title {
+    grid-column: 4 / span 4;
+  }
+
+  .tl-text {
+    grid-column: 8 / span 5;
+    max-width: 44ch;
+  }
+
+  .tradition {
+    row-gap: 48px;
+    align-items: start;
+  }
+
+  .trad-text {
+    grid-column: 4 / span 4;
+    display: grid;
+    gap: 40px;
+  }
+
+  .trad-text article {
+    display: grid;
+    gap: 12px;
+  }
+
+  .trad-imgs {
+    grid-column: 9 / -1;
+    display: grid;
+    gap: var(--gap);
+  }
+
+  .trad-imgs :global(.img:last-child) {
+    width: 60%;
+  }
+
+  .lc {
+    row-gap: 20px;
+    align-items: end;
+  }
+
+  .lc .lead {
+    grid-column: 4 / span 6;
+  }
+
+  .lc-soon {
+    grid-column: 11 / span 2;
+    text-align: right;
+  }
+
+  .partners {
+    display: grid;
+    gap: 40px;
+  }
+
+  .pg {
+    row-gap: 16px;
+  }
+
+  .pg-title {
+    grid-column: 1 / span 3;
+  }
+
+  .logos {
+    grid-column: 4 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+
+  .logo-cell {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 2 / 1;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (max-width: 800px) {
+    .team {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 32px;
+    }
+
+    .lc-soon {
+      text-align: left;
+    }
+
+    .logos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .trad-imgs :global(.img:last-child) {
+      width: 100%;
+    }
+  }
+</style>

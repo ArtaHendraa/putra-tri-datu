@@ -1,0 +1,303 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { company } from "../data/site";
+
+const projectTypes = ["Restoran & lobi", "Villa & hunian", "Komersial", "Pendidikan", "Spiritual & yoga", "Industri", "Lainnya"];
+const locations = ["Bali", "Indonesia", "Luar negeri"];
+---
+
+<Layout title="Kontak" description="Ceritakan proyek bambu Anda kepada PT Putra Tri Datu.">
+  <section class="page-hero container">
+    <p class="label">Kontak</p>
+    <h1 class="h1" data-split>Ceritakan proyek bambu Anda.</h1>
+    <div class="grid">
+      <p class="lead intro" data-reveal data-delay="0.3">
+        Setiap proyek kami pelajari dengan teliti. Isi formulir di bawah dan tim kami akan menghubungi Anda secepatnya.
+      </p>
+    </div>
+  </section>
+
+  <section class="container grid contact">
+    <aside class="info">
+      <div>
+        <p class="label">Studio & workshop</p>
+        <p>{company.address}</p>
+      </div>
+      <div>
+        <p class="label">Telepon / WhatsApp</p>
+        <p><a href={company.phoneHref}>{company.phone}</a></p>
+      </div>
+      <div>
+        <p class="label">Email</p>
+        <p><a href={`mailto:${company.email}`}>{company.email}</a></p>
+      </div>
+      <div>
+        <p class="label">Waktu setempat</p>
+        <p data-clock>Gianyar, Bali</p>
+      </div>
+      <a class="btn" href={company.whatsapp} target="_blank" rel="noopener">Chat WhatsApp</a>
+    </aside>
+
+    <form class="form" data-form>
+      <fieldset>
+        <legend class="label">Informasi pribadi</legend>
+        <div class="fields">
+          <label class="field">
+            <span class="label">Nama lengkap</span>
+            <input type="text" name="name" autocomplete="name" required />
+          </label>
+          <label class="field">
+            <span class="label">Email</span>
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+          <label class="field">
+            <span class="label">Telepon / WhatsApp</span>
+            <input type="tel" name="phone" autocomplete="tel" />
+          </label>
+          <label class="field">
+            <span class="label">Negara</span>
+            <input type="text" name="country" autocomplete="country-name" />
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="label">Informasi proyek</legend>
+
+        <div class="group">
+          <p class="label">Jenis proyek</p>
+          <div class="chips">
+            {
+              projectTypes.map((t, i) => (
+                <label class="chip">
+                  <input type="radio" name="type" value={t} checked={i === 0} />
+                  <span>{t}</span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="group">
+          <p class="label">Lokasi proyek</p>
+          <div class="chips">
+            {
+              locations.map((l, i) => (
+                <label class="chip">
+                  <input type="radio" name="location" value={l} checked={i === 0} />
+                  <span>{l}</span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="group">
+          <p class="label">Sudah punya arsitek?</p>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="architect" value="ya" checked /><span>Ya</span></label>
+            <label class="chip"><input type="radio" name="architect" value="tidak" /><span>Belum</span></label>
+          </div>
+        </div>
+
+        <div class="fields">
+          <label class="field">
+            <span class="label">Perkiraan luas (m²)</span>
+            <input type="number" name="area" min="0" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span class="label">Target pembukaan</span>
+            <input type="month" name="opening" />
+          </label>
+          <label class="field wide">
+            <span class="label">Ceritakan proyek Anda</span>
+            <textarea name="message" rows="5"></textarea>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="submit">
+        <button class="btn btn-solid" type="submit">Kirim</button>
+        <p class="label">Kami menghargai privasi Anda.</p>
+      </div>
+      <p class="label sent" data-sent hidden>Terima kasih — pesan Anda sudah terkirim.</p>
+    </form>
+  </section>
+</Layout>
+
+<script>
+  import { animate } from "motion";
+  import { EASE } from "../scripts/ease";
+
+  document.addEventListener("astro:page-load", () => {
+    const form = document.querySelector<HTMLFormElement>("[data-form]");
+    if (!form) return;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const sent = form.querySelector<HTMLElement>("[data-sent]");
+      if (!sent) return;
+      sent.hidden = false;
+      animate(sent, { opacity: [0, 1], y: [12, 0] }, { duration: 0.6, ease: EASE });
+      form.reset();
+    });
+  });
+</script>
+
+<style>
+  .page-hero .h1 {
+    max-width: 12ch;
+  }
+
+  .intro {
+    grid-column: 6 / span 6;
+  }
+
+  .contact {
+    row-gap: 56px;
+    align-items: start;
+    padding-bottom: clamp(88px, 12vw, 180px);
+  }
+
+  .info {
+    grid-column: 1 / span 4;
+    display: grid;
+    justify-items: start;
+    gap: 24px;
+  }
+
+  .info > div {
+    display: grid;
+    gap: 6px;
+  }
+
+  .info a:hover {
+    color: var(--accent);
+  }
+
+  .form {
+    grid-column: 6 / -1;
+    display: grid;
+    gap: clamp(40px, 5vw, 64px);
+  }
+
+  fieldset {
+    display: grid;
+    gap: 28px;
+    margin: 0;
+    padding: 20px 0 0;
+    border: 0;
+    border-top: 1px solid var(--ink);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    color: var(--ink);
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px var(--gap);
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    font-size: 1.0625rem;
+    transition: border-color 0.3s var(--ease);
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--ink);
+  }
+
+  .group {
+    display: grid;
+    gap: 12px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    font-size: 0.9375rem;
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease),
+      border-color 0.3s var(--ease);
+  }
+
+  .chip:hover span {
+    border-color: var(--ink);
+  }
+
+  .chip input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+  }
+
+  .sent {
+    color: var(--ink);
+  }
+
+  @media (max-width: 800px) {
+    .fields {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

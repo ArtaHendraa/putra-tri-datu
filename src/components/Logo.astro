@@ -1,0 +1,16 @@
+---
+// Tiga batang bambu dengan ruas: "Tri" Datu.
+interface Props {
+  size?: number;
+}
+const { size = 22 } = Astro.props;
+---
+
+<svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
+  <rect x="3" y="2" width="4" height="7"></rect>
+  <rect x="3" y="10" width="4" height="12"></rect>
+  <rect x="10" y="2" width="4" height="11"></rect>
+  <rect x="10" y="14" width="4" height="8"></rect>
+  <rect x="17" y="2" width="4" height="4"></rect>
+  <rect x="17" y="7" width="4" height="15"></rect>
+</svg>

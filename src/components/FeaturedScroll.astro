@@ -1,0 +1,282 @@
+---
+// Proyek unggulan: scroll vertikal digerakkan menjadi geser horizontal (pin via sticky + Motion scroll()).
+// Di mobile / reduced motion jatuh ke carousel geser biasa dengan scroll-snap.
+import SectionHead from "./SectionHead.astro";
+import ProjectCard from "./ProjectCard.astro";
+import type { Project } from "../data/site";
+
+interface Props {
+  projects: Project[];
+  total: number;
+}
+const { projects, total } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<section class="hs" data-hscroll>
+  <div class="hs-sticky">
+    <div class="container">
+      <SectionHead>
+        <h2 class="h2">Proyek pilihan kami.</h2>
+        <a slot="aside" class="link-arrow" href="/proyek">Semua proyek</a>
+      </SectionHead>
+    </div>
+
+    <div class="hs-viewport">
+      <ul class="hs-track" data-hs-track>
+        {
+          projects.map((p) => (
+            <li class="hs-item">
+              <ProjectCard project={p} ratio="4 / 3" />
+            </li>
+          ))
+        }
+        <li class="hs-item hs-end">
+          <a href="/proyek" class="hs-all">
+            <span class="label">Portofolio</span>
+            <span class="hs-all-title">Lihat semua proyek →</span>
+            <span class="label">{pad(total)} proyek</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="container hs-foot" aria-hidden="true">
+      <div class="hs-bar">
+        {projects.slice(1).map((_, i) => <span class="hs-node" style={`left:${((i + 1) / projects.length) * 100}%`} />)}
+        <span class="hs-fill" data-hs-fill></span>
+      </div>
+      <p class="label"><span data-hs-index>01</span> / {pad(projects.length)}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { animate, scroll } from "motion";
+  import { reduceMotion } from "../scripts/ease";
+
+  let cleanups: Array<() => void> = [];
+
+  document.addEventListener("astro:before-swap", () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  });
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-hscroll]");
+    const track = root?.querySelector<HTMLElement>("[data-hs-track]");
+    if (!root || !track) return;
+    const fill = root.querySelector<HTMLElement>("[data-hs-fill]");
+    const index = root.querySelector<HTMLElement>("[data-hs-index]");
+    const count = root.querySelectorAll(".hs-item:not(.hs-end)").length;
+    const desktop = matchMedia("(min-width: 801px)");
+    let stop: (() => void) | null = null;
+
+    const setup = () => {
+      stop?.();
+      stop = null;
+      track.style.transform = "";
+      root.style.removeProperty("--hs-h");
+      const pinned = desktop.matches && !reduceMotion();
+      root.classList.toggle("is-pinned", pinned);
+      if (!pinned) return;
+
+      // Tinggi section = 1 layar + jarak geser, jadi lama pin sebanding panjang track.
+      const distance = Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+      root.style.setProperty("--hs-h", `${window.innerHeight + distance}px`);
+
+      const offset = ["start start", "end end"] as const;
+      const move = animate(track, { x: [0, -distance] }, { ease: "linear" });
+      const stopMove = scroll(move, { target: root, offset: [...offset] });
+      const stopProgress = scroll(
+        (p: number) => {
+          if (fill) fill.style.transform = `scaleX(${p})`;
+          if (index) index.textContent = String(Math.min(count, Math.floor(p * count) + 1)).padStart(2, "0");
+        },
+        { target: root, offset: [...offset] },
+      );
+      stop = () => {
+        stopMove();
+        stopProgress();
+        move.stop();
+      };
+    };
+
+    let timer = 0;
+    const onResize = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(setup, 150);
+    };
+
+    setup();
+    window.addEventListener("resize", onResize);
+    desktop.addEventListener("change", setup);
+    cleanups.push(() => {
+      stop?.();
+      clearTimeout(timer);
+      window.removeEventListener("resize", onResize);
+      desktop.removeEventListener("change", setup);
+    });
+  });
+</script>
+
+<style>
+  .hs {
+    /* Tinggi gambar ikut tinggi layar supaya kartu + judul muat dalam satu layar saat di-pin. */
+    --img-h: clamp(240px, calc(100svh - 400px), 560px);
+    --track-pad: max(var(--gutter), calc((100vw - 1680px) / 2 + var(--gutter)));
+    position: relative;
+  }
+
+  .hs.is-pinned {
+    height: var(--hs-h, auto);
+  }
+
+  .hs-sticky {
+    padding-block: clamp(88px, 12vw, 200px);
+  }
+
+  .is-pinned .hs-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: calc(var(--header-h) + 8px) 28px;
+    overflow: hidden;
+  }
+
+  .hs :global(.section-head) {
+    margin-bottom: clamp(24px, 3vw, 40px);
+  }
+
+  .hs :global(.sh-aside) {
+    justify-self: end;
+    color: var(--ink);
+  }
+
+  .hs-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .hs-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .is-pinned .hs-viewport {
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .hs-track {
+    display: flex;
+    gap: var(--gap);
+    width: max-content;
+    padding-inline: var(--track-pad);
+  }
+
+  .hs-item {
+    flex: none;
+    width: calc(var(--img-h) * 4 / 3);
+    scroll-snap-align: start;
+    scroll-margin-left: var(--track-pad);
+  }
+
+  .hs-end {
+    width: calc(var(--img-h) * 0.75);
+  }
+
+  .hs-all {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: var(--img-h);
+    padding: clamp(20px, 2vw, 28px);
+    background: var(--primary);
+    color: var(--paper);
+    transition: background-color 0.4s var(--ease);
+  }
+
+  .hs-all .label {
+    color: color-mix(in srgb, var(--paper) 65%, transparent);
+  }
+
+  .hs-all:hover {
+    background: var(--green-900);
+  }
+
+  .hs-all-title {
+    font-size: clamp(1.75rem, 2.8vw, 2.75rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  /* Progress berupa batang bambu: garis dengan ruas di tiap batas proyek. */
+  .hs-foot {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: clamp(20px, 2.4vw, 32px);
+  }
+
+  .hs-bar {
+    position: relative;
+    flex: 1;
+    height: 9px;
+  }
+
+  .hs-bar::before,
+  .hs-fill {
+    content: "";
+    position: absolute;
+    inset: 4px 0 auto;
+    height: 1px;
+    background: var(--culm);
+  }
+
+  .hs-fill {
+    height: 2px;
+    top: 3.5px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .hs-node {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    width: 5px;
+    height: 9px;
+    margin-left: -2px;
+    background: var(--bg);
+    border-inline: 1px solid var(--culm);
+  }
+
+  .hs:not(.is-pinned) .hs-foot {
+    display: none;
+  }
+
+  @media (max-width: 800px) {
+    .hs :global(.sh-aside) {
+      justify-self: start;
+    }
+
+    .hs-item {
+      width: 80vw;
+    }
+
+    .hs-end {
+      width: 60vw;
+    }
+
+    .hs-all {
+      height: auto;
+      aspect-ratio: 4 / 5;
+    }
+  }
+</style>

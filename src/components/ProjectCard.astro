@@ -1,0 +1,51 @@
+---
+import Img from "./Img.astro";
+import type { Project } from "../data/site";
+
+interface Props {
+  project: Project;
+  ratio?: string;
+  class?: string;
+}
+const { project: p, ratio = "4 / 5", class: className } = Astro.props;
+---
+
+<a href={`/proyek/${p.slug}`} class:list={["pcard", className]} data-cat={p.category}>
+  <Img label={`Foto — ${p.name}`} alt={p.name} ratio={ratio} ratioMobile="4 / 5" tone={p.tone} />
+  <div class="pcard-meta">
+    <h3 class="h3">{p.name}</h3>
+    <p class="label">{p.type} · {p.location}</p>
+    <p class="label pcard-year">{p.year}</p>
+  </div>
+</a>
+
+<style>
+  .pcard {
+    display: block;
+  }
+
+  .pcard-meta {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    padding-top: 14px;
+  }
+
+  .pcard-meta .label {
+    grid-column: 1;
+  }
+
+  .pcard-year {
+    grid-column: 2 !important;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .h3 {
+    transition: color 0.3s var(--ease);
+  }
+
+  .pcard:hover .h3 {
+    color: var(--accent);
+  }
+</style>

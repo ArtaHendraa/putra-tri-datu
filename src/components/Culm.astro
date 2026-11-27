@@ -1,0 +1,15 @@
+---
+// Divider berbentuk batang bambu rebah: garis tipis dengan ruas di jarak tak beraturan.
+interface Props {
+  seed?: number;
+  class?: string;
+}
+const { seed = 0, class: className } = Astro.props;
+
+const base = [7, 19, 33, 49, 66, 84];
+const nodes = base.map((n, i) => Math.min(97, n + ((seed * 7 + i * 3) % 5)));
+---
+
+<div class:list={["culm-rule", className]} data-culm aria-hidden="true">
+  {nodes.map((n) => <span style={`left:${n}%`} />)}
+</div>

@@ -1,0 +1,76 @@
+---
+// Layar pembuka: logo tiga batang bambu tumbuh ruas demi ruas + garis progres tipis, lalu panel tersingkap ke atas.
+// Hanya tampil sekali per sesi (kelas `has-preloader` dipasang skrip inline di <head>);
+// tanpa JS atau dengan reduced motion, elemen ini tidak pernah terlihat.
+
+// Ruas bawah dulu, lalu ruas atas, supaya batang terlihat tumbuh dari tanah.
+const segments = [
+  { x: 3, y: 10, h: 12 },
+  { x: 10, y: 14, h: 8 },
+  { x: 17, y: 7, h: 15 },
+  { x: 3, y: 2, h: 7 },
+  { x: 10, y: 2, h: 11 },
+  { x: 17, y: 2, h: 4 },
+];
+---
+
+<div class="preloader" data-preloader aria-hidden="true">
+  <div class="pl-inner" data-pl-inner>
+    <svg class="pl-mark" viewBox="0 0 24 24" fill="currentColor">
+      {segments.map((s) => <rect x={s.x} y={s.y} width="4" height={s.h} data-pl-seg />)}
+    </svg>
+    <span class="pl-bar"><span data-pl-bar></span></span>
+  </div>
+</div>
+
+<style>
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    background: var(--green-950);
+  }
+
+  :global(html.has-preloader) {
+    overflow: hidden;
+  }
+
+  :global(html.has-preloader) .preloader {
+    display: grid;
+    place-items: center;
+  }
+
+  .pl-inner {
+    display: grid;
+    justify-items: center;
+    gap: 28px;
+  }
+
+  .pl-mark {
+    width: 56px;
+    height: auto;
+    color: var(--green-300);
+  }
+
+  .pl-mark rect {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(0);
+  }
+
+  .pl-bar {
+    position: relative;
+    width: 96px;
+    height: 1px;
+    background: color-mix(in srgb, var(--paper) 16%, transparent);
+  }
+
+  .pl-bar span {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+</style>

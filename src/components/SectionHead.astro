@@ -1,0 +1,20 @@
+---
+// Header section: judul di kiri, keterangan singkat (opsional) di kanan, rata bawah.
+interface Props {
+  aside?: string;
+}
+const { aside } = Astro.props;
+const hasAside = Boolean(aside) || Astro.slots.has("aside");
+---
+
+<div class="section-head grid">
+  <div class="sh-title"><slot /></div>
+  {
+    hasAside && (
+      <div class="sh-aside">
+        {aside && <p>{aside}</p>}
+        <slot name="aside" />
+      </div>
+    )
+  }
+</div>

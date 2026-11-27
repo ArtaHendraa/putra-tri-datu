@@ -1,0 +1,190 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Img from "../../components/Img.astro";
+import CtaContact from "../../components/CtaContact.astro";
+import Culm from "../../components/Culm.astro";
+import { categories, projects, type Project } from "../../data/site";
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project: p, next } = Astro.props;
+const category = categories.find((c) => c.id === p.category)?.label ?? p.category;
+
+const specs = [
+  ["Lokasi", p.location],
+  ["Tahun", String(p.year)],
+  ["Tipe", p.type],
+  ["Kategori", category],
+  ["Luas", `${p.area} m²`],
+  ["Arsitek", p.architect],
+  ["Material", p.material],
+  ["Lingkup", p.scope],
+];
+---
+
+<Layout title={p.name} description={p.summary}>
+  <section class="p-hero container">
+    <a class="label back" href="/proyek">← Semua proyek</a>
+    <h1 class="h1" data-split>{p.name}</h1>
+    <p class="label" data-reveal data-delay="0.3">{p.type} · {p.location} · {p.year}</p>
+  </section>
+
+  <div class="container">
+    <Img label={`Foto utama — ${p.name}`} ratio="16 / 9" ratioMobile="4 / 5" tone={p.tone} parallax />
+  </div>
+
+  <section class="section container">
+    <div class="grid body">
+      <dl class="specs">
+        {
+          specs.map(([k, v]) => (
+            <div class="spec">
+              <dt class="label">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="story">
+        <p class="h3 summary">{p.summary}</p>
+        <div class="approach">
+          <p class="label">Pendekatan & pelaksanaan</p>
+          <p class="lead">{p.approach}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container gallery">
+    <div class="grid">
+      <Img class="g-1" label="Foto — detail sambungan" ratio="4 / 5" tone={p.tone + 1} />
+      <Img class="g-2" label="Foto — rangka atap" ratio="4 / 5" tone={p.tone + 2} />
+      <Img class="g-3" label="Foto — suasana senja" ratio="21 / 9" ratioMobile="4 / 5" tone={p.tone + 3} parallax />
+    </div>
+  </section>
+
+  <section class="container next">
+    <Culm seed={2} />
+    <a href={`/proyek/${next.slug}`} class="next-link">
+      <span class="label">Proyek berikutnya</span>
+      <span class="h1 next-name">{next.name} <span aria-hidden="true">→</span></span>
+    </a>
+  </section>
+
+  <CtaContact />
+</Layout>
+
+<style>
+  .p-hero {
+    display: grid;
+    gap: clamp(16px, 2.4vw, 32px);
+    padding-top: var(--hero-pt);
+    padding-bottom: clamp(32px, 4vw, 56px);
+  }
+
+  .back {
+    justify-self: start;
+  }
+
+  .back:hover {
+    color: var(--ink);
+  }
+
+  .body {
+    row-gap: 48px;
+    align-items: start;
+  }
+
+  .specs {
+    grid-column: 1 / span 4;
+    margin: 0;
+  }
+
+  .spec {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    align-items: baseline;
+    gap: 16px;
+    padding-block: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .spec:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .spec dd {
+    margin: 0;
+  }
+
+  .story {
+    grid-column: 6 / -1;
+    display: grid;
+    gap: clamp(32px, 4vw, 56px);
+  }
+
+  .summary {
+    font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    max-width: 26ch;
+  }
+
+  .approach {
+    display: grid;
+    gap: 12px;
+    max-width: 52ch;
+  }
+
+  .gallery .grid {
+    row-gap: var(--gap);
+  }
+
+  .gallery :global(.g-1) {
+    grid-column: 1 / span 5;
+  }
+
+  .gallery :global(.g-2) {
+    grid-column: 7 / span 6;
+    margin-top: clamp(40px, 10vw, 160px);
+  }
+
+  .gallery :global(.g-3) {
+    grid-column: 1 / -1;
+    margin-top: clamp(24px, 4vw, 64px);
+  }
+
+  .next {
+    padding-block: clamp(88px, 12vw, 180px) clamp(40px, 6vw, 80px);
+  }
+
+  .next-link {
+    display: grid;
+    gap: 16px;
+    padding-top: 24px;
+  }
+
+  .next-name {
+    transition: color 0.4s var(--ease);
+  }
+
+  .next-link:hover .next-name {
+    color: var(--accent);
+  }
+
+  @media (max-width: 800px) {
+    .gallery :global(.g-2) {
+      margin-top: 0;
+    }
+  }
+</style>
